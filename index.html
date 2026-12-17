@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lupa de Cores — Extrator Exato de Cores</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        <circle cx="11" cy="11" r="2" fill="currentColor"></circle>
+      </svg>
+      <div>
+        <h1>Lupa de Cores</h1>
+        <p class="subtitle">Extração exata de pixel em sRGB</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="btn btn-primary" for="fileInput">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml" hidden />
+        Enviar imagem
+      </label>
+
+      <div class="zoom-control" title="Ampliação da lupa">
+        <label for="zoomSelect">Lupa:</label>
+        <select id="zoomSelect" aria-label="Nível de ampliação da lupa">
+          <option value="8">8x</option>
+          <option value="16" selected>16x</option>
+          <option value="24">24x</option>
+          <option value="32">32x</option>
+        </select>
+      </div>
+
+      <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Alternar para tema escuro" title="Alternar tema claro/escuro">
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+        <span id="themeLabel">Tema escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-area" aria-label="Área da imagem e lupa">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="region" aria-label="Solte uma imagem aqui ou clique em Enviar imagem">
+        <div class="drop-prompt">
+          <div class="drop-icon" aria-hidden="true">🖼️</div>
+          <h2>Envie ou solte uma imagem aqui</h2>
+          <p>Suporta PNG, JPG, WEBP, GIF, BMP e SVG. Você também pode colar com <kbd>Ctrl+V</kbd>.</p>
+          <button id="dropUploadBtn" class="btn btn-primary" type="button">Escolher arquivo</button>
+          <p class="privacy-note">🔒 100% no seu navegador: nenhuma imagem é enviada para servidores.</p>
+        </div>
+      </div>
+
+      <div id="stageWrapper" class="stage-wrapper hidden">
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="displayCanvas" aria-label="Imagem carregada para inspeção de cores" tabindex="0"></canvas>
+          <div id="loupe" class="loupe hidden" aria-hidden="true">
+            <canvas id="loupeCanvas" width="160" height="160"></canvas>
+            <div class="loupe-badge" id="loupeBadge">#000000</div>
+          </div>
+        </div>
+        <div class="stage-hints">
+          <span><strong>Clique / toque:</strong> fixar cor</span>
+          <span><strong>Setas do teclado:</strong> mover 1 px</span>
+          <span id="imageMeta" class="image-meta"></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector-panel" aria-label="Painel de cor selecionada e paleta">
+      <section class="card">
+        <div class="card-header">
+          <h2>Cor selecionada</h2>
+          <span id="coordBadge" class="coord-badge">X: —, Y: —</span>
+        </div>
+
+        <div class="color-preview-row">
+          <div class="swatch-checker">
+            <div id="currentSwatch" class="color-swatch"></div>
+          </div>
+          <div class="color-main-info">
+            <div id="hexPrimary" class="hex-primary">—</div>
+            <div id="alphaNotice" class="alpha-notice hidden"></div>
+          </div>
+        </div>
+
+        <div class="formats-list">
+          <div class="format-row">
+            <span class="format-label">HEX</span>
+            <code id="valHex" class="format-value">—</code>
+            <button class="btn-copy" data-target="valHex" type="button" disabled title="Copiar HEX">Copiar</button>
+          </div>
+          <div class="format-row">
+            <span class="format-label">RGB</span>
+            <code id="valRgb" class="format-value">—</code>
+            <button class="btn-copy" data-target="valRgb" type="button" disabled title="Copiar RGB">Copiar</button>
+          </div>
+          <div class="format-row">
+            <span class="format-label">HSL</span>
+            <code id="valHsl" class="format-value">—</code>
+            <button class="btn-copy" data-target="valHsl" type="button" disabled title="Copiar HSL">Copiar</button>
+          </div>
+        </div>
+
+        <button id="addPaletteBtn" class="btn btn-secondary btn-full" type="button" disabled>
+          + Salvar na paleta
+        </button>
+
+        <p class="srgb-note">
+          Valores lidos diretamente do pixel decodificado em sRGB (sem interpolação).
+        </p>
+      </section>
+
+      <section class="card palette-card">
+        <div class="card-header">
+          <h2>Paleta (<span id="paletteCount">0</span>)</h2>
+          <button id="clearPaletteBtn" class="btn-link" type="button" disabled>Limpar</button>
+        </div>
+
+        <div id="paletteEmpty" class="palette-empty">
+          Clique na imagem para capturar cores e clique em "Salvar na paleta".
+        </div>
+        <ul id="paletteList" class="palette-list" aria-label="Cores salvas na paleta"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
