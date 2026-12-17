@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="12" y1="12" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#F472B6" />
+    </linearGradient>
+    <linearGradient id="handleGrad" x1="40" y1="40" x2="55" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo arredondado -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Cabo da lupa -->
+  <path d="M40.5 40.5L52 52" stroke="url(#handleGrad)" stroke-width="6.5" stroke-linecap="round" />
+
+  <!-- Lente com grade de pixels coloridos -->
+  <clipPath id="lensClip">
+    <circle cx="28" cy="28" r="14.5" />
+  </clipPath>
+  <g clip-path="url(#lensClip)">
+    <rect x="13" y="13" width="10" height="10" fill="#EF4444" />
+    <rect x="23" y="13" width="10" height="10" fill="#F59E0B" />
+    <rect x="33" y="13" width="10" height="10" fill="#10B981" />
+    <rect x="13" y="23" width="10" height="10" fill="#EC4899" />
+    <rect x="23" y="23" width="10" height="10" fill="#3B82F6" />
+    <rect x="33" y="23" width="10" height="10" fill="#06B6D4" />
+    <rect x="13" y="33" width="10" height="10" fill="#8B5CF6" />
+    <rect x="23" y="33" width="10" height="10" fill="#6366F1" />
+    <rect x="33" y="33" width="10" height="10" fill="#14B8A6" />
+  </g>
+
+  <!-- Mira central no pixel alvo -->
+  <rect x="23.5" y="23.5" width="9" height="9" rx="1.5" stroke="#FFFFFF" stroke-width="2" />
+
+  <!-- Aro cromático da lupa -->
+  <circle cx="28" cy="28" r="15.5" stroke="url(#ringGrad)" stroke-width="3.5" />
+</svg>
