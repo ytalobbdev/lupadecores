@@ -108,7 +108,7 @@
   // --- Dynamic Favicon Update ---
   function updateDynamicFavicon(hexColor) {
     if (!dynamicFavicon) return;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/><path d="M40.5 40.5L52 52" stroke="#CBD5E1" stroke-width="6.5" stroke-linecap="round"/><circle cx="28" cy="28" r="15" fill="${hexColor}" stroke="#FFFFFF" stroke-width="3.5"/><rect x="23" y="23" width="10" height="10" rx="2" stroke="#FFFFFF" stroke-width="2"/></svg>`;
+    const svg = `<svg width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A"/><path d="M40.5 40.5L52 52" stroke="#CBD5E1" stroke-width="6.5" stroke-linecap="round"/><circle cx="28" cy="28" r="15" fill="${hexColor}" stroke="#FFFFFF" stroke-width="3.5"/><rect x="23" y="23" width="10" height="10" rx="2" stroke="#FFFFFF" stroke-width="2"/></svg>`;
     dynamicFavicon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   }
 

@@ -405,6 +405,7 @@ body {
   opacity: 0;
   transform: translateX(24px);
   pointer-events: none;
+  max-height: 0;
   overflow: hidden;
 }
 
@@ -735,6 +736,7 @@ kbd {
 .accordion.is-open .accordion-inner {
   padding: 0 16px 16px;
   opacity: 1;
+  overflow: visible;
 }
 
 .coord-badge {
