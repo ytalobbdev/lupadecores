@@ -527,6 +527,31 @@
   });
 
   // --- Palette Management & Export Drawer ---
+  const PALETTE_STORAGE_KEY = 'lupa_palette';
+
+  function savePalette() {
+    try {
+      localStorage.setItem(PALETTE_STORAGE_KEY, JSON.stringify(state.palette));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function initPalette() {
+    try {
+      const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
+      if (!stored) return;
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        state.palette = parsed.filter(
+          (item) => item && typeof item.hex === 'string' && typeof item.rgb === 'string'
+        );
+      }
+    } catch (_) {
+      state.palette = [];
+    }
+  }
+
   function renderPalette() {
     paletteList.innerHTML = '';
     const count = state.palette.length;
@@ -596,6 +621,7 @@
         li.classList.add('is-removing');
         setTimeout(() => {
           state.palette.splice(index, 1);
+          savePalette();
           renderPalette();
         }, 180);
       });
@@ -617,12 +643,14 @@
       return;
     }
     state.palette.unshift({ hex, rgb, raw: { ...state.lockedColor } });
+    savePalette();
     renderPalette();
     showToast(`${hex} salvo na paleta!`);
   });
 
   clearPaletteBtn.addEventListener('click', () => {
     state.palette = [];
+    savePalette();
     renderPalette();
   });
 
@@ -721,5 +749,6 @@
 
   // Initialize
   initTheme();
+  initPalette();
   renderPalette();
 })();
