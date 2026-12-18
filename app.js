@@ -214,6 +214,27 @@
     };
   }
 
+  function formatHsl(r, g, b, a = 255) {
+    const { h, s, l } = rgbToHsl(r, g, b);
+    if (a < 255) {
+      const alphaFloat = Number((a / 255).toFixed(2));
+      return `hsla(${h}, ${s}%, ${l}%, ${alphaFloat})`;
+    }
+    return `hsl(${h}, ${s}%, ${l}%)`;
+  }
+
+  function hexToHslString(hex) {
+    if (typeof hex !== 'string') return '';
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6 && clean.length !== 8) return '';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    const a = clean.length === 8 ? parseInt(clean.slice(6, 8), 16) : 255;
+    if ([r, g, b, a].some(Number.isNaN)) return '';
+    return formatHsl(r, g, b, a);
+  }
+
   function getPixelColor(x, y) {
     const clampedX = Math.max(0, Math.min(state.width - 1, x));
     const clampedY = Math.max(0, Math.min(state.height - 1, y));
@@ -226,11 +247,7 @@
     const alphaPct = Math.round((a / 255) * 100);
     const alphaFloat = Number((a / 255).toFixed(2));
     const rgb = a < 255 ? `rgba(${r}, ${g}, ${b}, ${alphaFloat})` : `rgb(${r}, ${g}, ${b})`;
-    const hslObj = rgbToHsl(r, g, b);
-    const hsl =
-      a < 255
-        ? `hsla(${hslObj.h}, ${hslObj.s}%, ${hslObj.l}%, ${alphaFloat})`
-        : `hsl(${hslObj.h}, ${hslObj.s}%, ${hslObj.l}%)`;
+    const hsl = formatHsl(r, g, b, a);
 
     return { x: clampedX, y: clampedY, r, g, b, a, alphaPct, hex, rgb, hsl };
   }
@@ -304,6 +321,14 @@
     const startX = px - half;
     const startY = py - half;
 
+    const sx = Math.max(0, startX);
+    const sy = Math.max(0, startY);
+    const ex = Math.min(state.width, startX + gridCount);
+    const ey = Math.min(state.height, startY + gridCount);
+    const rw = ex - sx;
+    const rh = ey - sy;
+    const regionData = rw > 0 && rh > 0 ? sourceCtx.getImageData(sx, sy, rw, rh).data : null;
+
     for (let gy = 0; gy < gridCount; gy++) {
       for (let gx = 0; gx < gridCount; gx++) {
         const imgX = startX + gx;
@@ -311,11 +336,15 @@
         const dx = gx * cellSize;
         const dy = gy * cellSize;
 
-        if (imgX < 0 || imgY < 0 || imgX >= state.width || imgY >= state.height) {
+        if (!regionData || imgX < sx || imgY < sy || imgX >= ex || imgY >= ey) {
           loupeCtx.fillStyle = (gx + gy) % 2 === 0 ? '#cbd5e1' : '#f1f5f9';
           loupeCtx.fillRect(dx, dy, Math.ceil(cellSize), Math.ceil(cellSize));
         } else {
-          const [r, g, b, a] = sourceCtx.getImageData(imgX, imgY, 1, 1).data;
+          const offset = ((imgY - sy) * rw + (imgX - sx)) * 4;
+          const r = regionData[offset];
+          const g = regionData[offset + 1];
+          const b = regionData[offset + 2];
+          const a = regionData[offset + 3];
           if (a < 255) {
             loupeCtx.fillStyle = (gx + gy) % 2 === 0 ? '#d8dee9' : '#ffffff';
             loupeCtx.fillRect(dx, dy, Math.ceil(cellSize), Math.ceil(cellSize));
@@ -561,7 +590,7 @@
     if (count === 0) closeExportDrawer();
     paletteEmpty.classList.toggle('hidden', count > 0);
 
-    state.palette.forEach((item, index) => {
+    state.palette.forEach((item) => {
       const li = document.createElement('li');
       li.className = 'palette-item';
 
@@ -618,10 +647,14 @@
         </svg>
       `;
       removeBtn.addEventListener('click', () => {
+        if (li.classList.contains('is-removing')) return;
         li.classList.add('is-removing');
         setTimeout(() => {
-          state.palette.splice(index, 1);
-          savePalette();
+          const idx = state.palette.indexOf(item);
+          if (idx !== -1) {
+            state.palette.splice(idx, 1);
+            savePalette();
+          }
           renderPalette();
         }, 180);
       });
@@ -684,7 +717,11 @@
         output = `:root {\n${vars}\n}`;
       } else if (mode === 'json') {
         output = JSON.stringify(
-          state.palette.map((c) => ({ hex: c.hex, rgb: c.rgb })),
+          state.palette.map((c) => ({
+            hex: c.hex,
+            rgb: c.rgb,
+            hsl: c.raw?.hsl || hexToHslString(c.hex),
+          })),
           null,
           2
         );
