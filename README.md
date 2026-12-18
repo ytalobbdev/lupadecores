@@ -29,4 +29,3 @@ Basta abrir o arquivo `index.html` no navegador ou servir a pasta com um servido
 | `style.css` | Estilos, temas claro/escuro e animações |
 | `app.js` | Leitura de pixels, lupa, paleta e interações |
 | `favicon.svg` | Ícone do site |
-| `PLANO.md` / `PLANO_VISUAL.md` | Planejamento inicial e plano do redesign visual |
