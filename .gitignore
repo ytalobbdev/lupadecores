@@ -1,8 +1,0 @@
-# Arquivo de contexto local para assistentes de IA (nunca enviar ao repositório)
-CONTEXTO_LOCAL.md
-
-# Arquivos temporários / sistema
-.DS_Store
-Thumbs.db
-*.log
-*.tmp
